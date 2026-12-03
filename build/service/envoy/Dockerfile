@@ -37,7 +37,7 @@ RUN make
 
 FROM envoyproxy/envoy:distroless-${ENVOY_VERSION} as envoy
 
-COPY --chown=0:0 --chmod=664 --from=buildtpl /misc/cert /misc/cert
+COPY --chown=65532:65532 --chmod=500 --from=buildtpl /misc/cert /misc/cert
 COPY --chown=0:0 --from=buildtpl /app/tmp /etc/envoy
 
 ARG ENVOY_PUBLIC_PORT

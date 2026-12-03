@@ -16,13 +16,13 @@ const API_VERSION = "2024-02-01"
 
 var loggerAzurecv = basiclogger.BasicLogger{Namespace: "internal.detection.azure"}
 
-type azurecvDetectionService[T azurecv.ImageAnalysisResult] struct {
+type azurecvDetectionService struct {
 	ctx    context.Context
 	client *azurecv.APIClient
 	reader *bytes.Buffer
 }
 
-func (s *azurecvDetectionService[T]) NewService(ctx context.Context) DetectionService[*azurecv.ImageAnalysisResult] {
+func (s *azurecvDetectionService) NewService(ctx context.Context) DetectionService[string] {
 	cfg := azurecv.NewConfiguration()
 	client := azurecv.NewAPIClient(cfg)
 	cfg.Servers = azurecv.ServerConfigurations{
@@ -39,18 +39,18 @@ func (s *azurecvDetectionService[T]) NewService(ctx context.Context) DetectionSe
 			},
 		},
 	)
-	return &azurecvDetectionService[T]{
+	return &azurecvDetectionService{
 		ctx:    ctx,
 		client: client,
 		reader: nil,
 	}
 }
 
-func (s *azurecvDetectionService[T]) SetBoardImageReader(reader *bytes.Buffer) {
+func (s *azurecvDetectionService) SetBoardImageReader(reader *bytes.Buffer) {
 	s.reader = reader
 }
 
-func (s *azurecvDetectionService[T]) GetBoardImageReader() (*bytes.Buffer, error) {
+func (s *azurecvDetectionService) GetBoardImageReader() (*bytes.Buffer, error) {
 	if s.reader == nil {
 		return nil, errors.New("image reader is not set")
 	}
@@ -58,7 +58,7 @@ func (s *azurecvDetectionService[T]) GetBoardImageReader() (*bytes.Buffer, error
 	return s.reader, nil
 }
 
-func (s *azurecvDetectionService[T]) DetectImage() (*azurecv.ImageAnalysisResult, error) {
+func (s *azurecvDetectionService) DetectImage() (string, error) {
 	reqID := helpers.GetReqIdFromContext(s.ctx)
 	analyzeReq := s.client.DefaultAPI.ImageAnalysisAnalyze(s.ctx)
 	analyzeReq = analyzeReq.ApiVersion(API_VERSION)
@@ -71,13 +71,13 @@ func (s *azurecvDetectionService[T]) DetectImage() (*azurecv.ImageAnalysisResult
 	ir, err := s.GetBoardImageReader()
 	if err != nil {
 		loggerAzurecv.LogError(reqID, "error fetching image", "error", err)
-		return nil, err
+		return "", err
 	}
 
 	f, err := os.CreateTemp("", "*.png")
 	if err != nil {
 		loggerAzurecv.LogError(reqID, "error creating temp image", "error", err)
-		return nil, err
+		return "", err
 	}
 
 	defer (func() {
@@ -97,8 +97,13 @@ func (s *azurecvDetectionService[T]) DetectImage() (*azurecv.ImageAnalysisResult
 	res, _, err := analyzeReq.Execute()
 	if err != nil {
 		loggerAzurecv.LogError(reqID, "error analyzing image", "error", err)
-		return nil, err
+		return "", err
 	}
 
-	return res, nil
+	caption, ok := res.GetCaptionResultOk()
+	if !ok {
+		return "", errors.New("no caption in response")
+	}
+
+	return caption.Text, nil
 }
