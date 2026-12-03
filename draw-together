@@ -33,20 +33,32 @@ OPT_HELP="Command line tool to help build and run the application.
 
 Usage:
 
-    $0 [-abcdeprh]
+    $0 [-bcdeprh]
 
-Options:
+With no options, builds the production images without running them.
 
-    -b  Build the application, but don't run it.
-        This is the default option.
-    -c  Clear cache during build.
-    -d  Build and run the application in development mode.
-    -e  Setup .env file if they do not exists.
-        Will create a .env and .env.dev for production and
-        development builds.
-    -p  Print the Bake options without building.
-    -r  Build and run the application in production mode.
-    -h  Show help text."
+Actions:
+
+    -b  Build the images. Stops running containers first.
+    -r  Run the application from previously built images.
+        Combine with -b to build, then run.
+    -e  Create .env (production) and .env.dev (development)
+        if they do not exist.
+    -p  Print the Bake config without building. With -r, also
+        print the Compose config instead of starting containers.
+
+Modifiers:
+
+    -d  Use development mode with -b, -r or -p.
+    -c  Build without cache. Use with -b.
+
+    -h  Show help text.
+
+Examples:
+
+    $0 -br     Build and run in production mode.
+    $0 -bdr    Build and run in development mode.
+    $0 -bc     Rebuild production images without cache."
 
 
 while getopts ":abcdeprh" name

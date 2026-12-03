@@ -48,6 +48,9 @@ type EventConfigType struct {
 }
 
 type DetectionConfigType struct {
+	Provider        string
+	OllamaEndpoint  string
+	OllamaModel     string
 	AzureCvEndpoint string
 	AzureCvKey      string
 }
@@ -87,6 +90,9 @@ const (
 	LOGGER_DEBUG           string = "LOGGER_DEBUG"
 	AZURE_CV_ENDPOINT      string = "AZURE_CV_ENDPOINT"
 	AZURE_CV_KEY           string = "AZURE_CV_KEY"
+	DETECTION_PROVIDER     string = "DETECTION_PROVIDER"
+	OLLAMA_ENDPOINT        string = "OLLAMA_ENDPOINT"
+	OLLAMA_MODEL           string = "OLLAMA_MODEL"
 )
 
 var showVersion bool
@@ -177,6 +183,9 @@ func detectConfig() DetectionConfigType {
 	azureCvEndpoint := getEnvStr(AZURE_CV_ENDPOINT, "")
 	azureCvKey := getEnvStr(AZURE_CV_KEY, "")
 	return DetectionConfigType{
+		Provider:        getEnvStr(DETECTION_PROVIDER, "azure"),
+		OllamaEndpoint:  getEnvStr(OLLAMA_ENDPOINT, "http://localhost:11434"),
+		OllamaModel:     getEnvStr(OLLAMA_MODEL, "gemma3:4b"),
 		AzureCvEndpoint: azureCvEndpoint,
 		AzureCvKey:      azureCvKey,
 	}

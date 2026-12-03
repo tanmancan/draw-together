@@ -10,7 +10,6 @@ import (
 	"github.com/tanmancan/draw-together/internal/helpers"
 	"github.com/tanmancan/draw-together/internal/model"
 	"github.com/tanmancan/draw-together/internal/persistence"
-	"github.com/tanmancan/openapi/azurecv"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -114,7 +113,7 @@ func (s *BoardPubSubService) SubscribeDetectionQueue(ctx context.Context) {
 	}
 }
 
-func (s *BoardPubSubService) EmitDetectionResult(ctx context.Context, bid *model.UUID, res *azurecv.ImageAnalysisResult) error {
+func (s *BoardPubSubService) EmitDetectionResult(ctx context.Context, bid *model.UUID, description string) error {
 	reqID := helpers.GetReqIdFromContext(ctx)
 	rdb := persistence.GetClient()
 	channel := s.eventConfig.ChannelDetectDrawing.Name
@@ -131,7 +130,7 @@ func (s *BoardPubSubService) EmitDetectionResult(ctx context.Context, bid *model
 
 	evDrawingDetect := model.EventDrawingDetect{
 		Metadata:    metadata,
-		Description: res.GetCaptionResult().Text,
+		Description: description,
 	}
 
 	protoDrawingDetectEvent := model.WsEvent{

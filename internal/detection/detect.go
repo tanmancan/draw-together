@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/tanmancan/openapi/azurecv"
+	"github.com/tanmancan/draw-together/internal/config"
 )
 
 type DetectionService[T interface{}] interface {
@@ -14,7 +14,11 @@ type DetectionService[T interface{}] interface {
 	DetectImage() (T, error)
 }
 
-func NewDetectionService(ctx context.Context) DetectionService[*azurecv.ImageAnalysisResult] {
-	s := azurecvDetectionService[azurecv.ImageAnalysisResult]{}
-	return s.NewService(ctx)
+// NewDetectionService returns the configured provider. Defaults to Azure.
+func NewDetectionService(ctx context.Context) DetectionService[string] {
+	if config.AppConfig.DetectionConfig.Provider == "ollama" {
+		return (&ollamaDetectionService{}).NewService(ctx)
+	}
+
+	return (&azurecvDetectionService{}).NewService(ctx)
 }
